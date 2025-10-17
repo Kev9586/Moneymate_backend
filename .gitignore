@@ -1,0 +1,16 @@
+# Python artifacts
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+
+# Env files and virtual environments
+.env
+.venv/
+
+# IDE/OS files
+.vscode/
+.idea/
+.DS_Store
+
+# Firebase credentials
+serviceAccountKey.json
