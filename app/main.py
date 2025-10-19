@@ -1,4 +1,5 @@
 from fastapi import FastAPI, Request, status
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 import firebase_admin
 from app.core.firebase import initialize_firebase
@@ -14,8 +15,7 @@ from starlette.middleware import Middleware
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    if settings.APP_ENV != "test":
-        initialize_firebase()
+    initialize_firebase()
     yield
 
 app = FastAPI(
@@ -25,7 +25,13 @@ app = FastAPI(
     lifespan=lifespan
 )
 
-app.middleware("http")(auth_middleware)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # Allows all origins
+    allow_credentials=True,
+    allow_methods=["*"],  # Allows all methods
+    allow_headers=["*"],  # Allows all headers
+)
 
 @app.exception_handler(MoneyMateException)
 async def moneymate_exception_handler(request: Request, exc: MoneyMateException):

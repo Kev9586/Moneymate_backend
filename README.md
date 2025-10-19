@@ -1,81 +1,72 @@
-# MoneyMate API
+# MoneyMate Backend
 
-## Project Overview
+This is the backend for the MoneyMate MVP, a personal finance management application.
 
-This repository contains the backend API for the MoneyMate MVP. It is a FastAPI application that provides a secure and scalable foundation for a personal finance management application. The API handles user authentication via email-based OTP, account management, and transaction tracking.
+## Features
+
+*   User signup and authentication with OTP verification
+*   Account management
+*   Transaction management
+*   Reporting and insights
 
 ## Tech Stack
 
-- **Framework**: FastAPI
-- **Database**: Google Cloud Firestore
-- **Authentication**: Email OTP (SMTP) + Firebase JWT
-- **Architecture**: Clean Architecture with Dependency Injection
-- **Email Service**: SMTP (e.g., Gmail, SendGrid)
-- **Testing**: Pytest, HTTpx, Pytest-Cov
+*   FastAPI
+*   Firebase (Authentication and Firestore)
+*   Pydantic
+*   Uvicorn
 
-## Environment Setup
+## Project Setup
 
 1.  **Clone the repository:**
+
     ```bash
-    git clone <repository-url>
-    cd moneymate-backend
+    git clone https://github.com/your-username/Moneymate_backend.git
+    cd Moneymate_backend
     ```
 
-2.  **Create and activate a virtual environment:**
+2.  **Create a virtual environment and install dependencies:**
+
     ```bash
-    python3 -m venv .venv
+    python -m venv .venv
     source .venv/bin/activate
-    ```
-
-3.  **Install dependencies:**
-    ```bash
     pip install -r requirements.txt
     ```
 
-4.  **Set up environment variables:**
-    Create a `.env` file in the root of the project and populate it with the following variables. See `.env.example` for a template.
+3.  **Set up environment variables:**
+
+    Create a `.env` file in the root directory and add the following environment variables:
 
     ```
-    FIREBASE_CREDENTIALS_PATH=serviceAccountKey.json
-    FIREBASE_PROJECT_ID=your-firebase-project-id
-    SMTP_HOST=smtp.example.com
-    SMTP_PORT=465
-    SMTP_USER=your-email@example.com
-    SMTP_PASS=your-email-password
-    APP_ENV=development
+    # Firebase
+    FIREBASE_SERVICE_ACCOUNT_KEY_PATH="/path/to/your/serviceAccountKey.json"
+
+    # SMTP
+    SMTP_HOST="your-smtp-host"
+    SMTP_PORT=587
+    SMTP_USER="your-smtp-user"
+    SMTP_PASS="your-smtp-password"
+
+    # JWT
+    JWT_SECRET="your-jwt-secret"
     ```
 
-5.  **Firebase Credentials:**
-    Place your Firebase `serviceAccountKey.json` file in the root of the project.
+4.  **Run the server:**
 
-## Running the Application
+    ```bash
+    uvicorn app.main:app --reload
+    ```
 
-To run the FastAPI application, use the following command:
+## Folder Structure
 
-```bash
-uvicorn app.main:app --reload
-```
+See [docs/architecture.md](docs/architecture.md) for a detailed explanation of the project structure.
 
-The API will be available at `http://localhost:8000`.
+## API Reference
 
-## Running Tests
+See [docs/api_reference.md](docs/api_reference.md) for a complete API reference.
 
-To run the test suite, use the following command:
+## 🧪 API Testing Guide
 
-```bash
-pytest -v --cov=app
-```
+A comprehensive guide to setting up and running the automated integration test suite can be found in the [API Testing Guide](./docs/api_testing_guide.md).
 
-## API Documentation
-
-Once the application is running, API documentation is available at the following endpoints:
-
--   **Swagger UI**: `http://localhost:8000/docs`
--   **ReDoc**: `http://localhost:8000/redoc`
-
-## Security Notes
-
--   **OTP Hashing**: OTPs are hashed using bcrypt before being stored in the database.
--   **JWT Verification**: All protected routes require a valid Firebase JWT.
--   **Encrypted App Lock PIN**: The user's app lock PIN is encrypted before being stored.
--   **Rate Limiting**: (To be implemented) Rate limiting should be added to the OTP sending endpoint to prevent abuse.
+This suite uses `pytest` and the local Firebase Firestore emulator to validate the API endpoints. Please note that authentication flows (like OTP verification) are not tested automatically and should be verified manually.

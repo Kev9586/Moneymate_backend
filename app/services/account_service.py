@@ -2,7 +2,6 @@ from app.repositories.account_repository import AccountRepository, get_account_r
 from app.repositories.transaction_repository import TransactionRepository, get_transaction_repository
 from app.core.models import AccountCreate, AccountUpdate
 from app.core.exceptions import AccountNotFoundError, ForbiddenError
-from app.core.firebase import db
 from fastapi import Depends
 
 class AccountService:
@@ -12,9 +11,8 @@ class AccountService:
         self.account_repository = account_repo
         self.transaction_repository = transaction_repo
 
-    def update_balance(self, account_ref, amount):
-        transaction = db.transaction()
-        @db.transactional
+    def update_balance(self, account_ref, amount, transaction):
+        @self.account_repository.db.transactional
         def update_in_transaction(trans, acc_ref, amt):
             snapshot = acc_ref.get(transaction=trans)
             new_balance = snapshot.get('currentBalance') + amt

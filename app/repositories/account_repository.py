@@ -1,15 +1,17 @@
 from datetime import datetime, timezone
-from app.core.firebase import db
+from app.core.firebase import get_db
 from app.core.models import AccountCreate, AccountUpdate
+from fastapi import Depends
 
 class AccountRepository:
-    def __init__(self):
+    def __init__(self, db = Depends(get_db)):
+        self.db = db
         self._collection = None
 
     @property
     def collection(self):
         if self._collection is None:
-            self._collection = db.collection('accounts')
+            self._collection = self.db.collection('accounts')
         return self._collection
 
     def create_account(self, user_id: str, account_data: AccountCreate):
@@ -41,5 +43,5 @@ class AccountRepository:
     def delete_account(self, account_id: str):
         self.collection.document(account_id).delete()
 
-def get_account_repository():
-    return AccountRepository()
+def get_account_repository(db = Depends(get_db)):
+    return AccountRepository(db)

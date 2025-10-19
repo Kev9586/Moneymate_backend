@@ -3,12 +3,10 @@ from app.repositories.account_repository import AccountRepository, get_account_r
 from app.services.account_service import AccountService
 from app.core.models import TransactionCreate, TransactionUpdate, TransactionType
 from app.core.exceptions import AccountNotFoundError, ForbiddenError, TransactionNotFoundError, IdempotencyKeyError
-from app.core.firebase import db
 from fastapi import Depends
 
 class TransactionService:
-    def __init__(self,
-                 transaction_repo: TransactionRepository = Depends(get_transaction_repository),
+    def __init__(self,                 transaction_repo: TransactionRepository = Depends(get_transaction_repository),
                  account_repo: AccountRepository = Depends(get_account_repository),
                  account_service: AccountService = Depends()):
         self.transaction_repository = transaction_repo
@@ -30,7 +28,8 @@ class TransactionService:
 
         amount_to_update = transaction_data.amount if transaction_data.type == TransactionType.CREDIT else -transaction_data.amount
 
-        self.account_service.update_balance(account_ref, amount_to_update)
+        transaction = self.account_repository.db.transaction()
+        self.account_service.update_balance(account_ref, amount_to_update, transaction)
 
         new_transaction = self.transaction_repository.create_transaction(user_id, transaction_data)
 
@@ -65,7 +64,8 @@ class TransactionService:
         account_ref = self.account_repository.collection.document(transaction['accountId'])
         amount_to_revert = -transaction['amount'] if transaction['type'] == TransactionType.CREDIT else transaction['amount']
 
-        self.account_service.update_balance(account_ref, amount_to_revert)
+        transaction_obj = self.account_repository.db.transaction()
+        self.account_service.update_balance(account_ref, amount_to_revert, transaction_obj)
 
         self.transaction_repository.delete_transaction(transaction_id)
         return {"message": "Transaction deleted successfully."}

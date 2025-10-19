@@ -8,10 +8,39 @@ class OTPVerify(BaseModel):
     email: EmailStr
     otp: str = Field(..., min_length=6, max_length=6)
 
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
+
+from pydantic import validator, model_validator
+import re
+
 class UserSignup(BaseModel):
     email: EmailStr
     username: str
-    app_lock_pin: str = Field(..., min_length=4, max_length=4)
+    phone_number: str = Field(..., min_length=10, max_length=15)
+    password: str
+    confirm_password: str
+
+    @model_validator(mode = 'after')
+    def passwords_match(self):
+        if self.password != self.confirm_password:
+            raise ValueError('Passwords do not match')
+        return self
+
+    @validator('password')
+    def password_strength(cls, v):
+        if len(v) < 8:
+            raise ValueError('Password must be at least 8 characters long')
+        if not re.search(r'[A-Z]', v):
+            raise ValueError('Password must contain at least one uppercase letter')
+        if not re.search(r'[a-z]', v):
+            raise ValueError('Password must contain at least one lowercase letter')
+        if not re.search(r'[0-9]', v):
+            raise ValueError('Password must contain at least one digit')
+        if not re.search(r'[^A-Za-z0-9]', v):
+            raise ValueError('Password must contain at least one special character')
+        return v
 
 class User(BaseModel):
     uid: str

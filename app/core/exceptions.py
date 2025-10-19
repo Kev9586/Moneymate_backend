@@ -45,6 +45,14 @@ class TransactionNotFoundError(MoneyMateException):
     def __init__(self, message="Transaction not found."):
         super().__init__("TRANSACTION_NOT_FOUND", message)
 
+class InvalidCredentialsError(MoneyMateException):
+    def __init__(self, message="Invalid email or password."):
+        super().__init__("INVALID_CREDENTIALS", message)
+
 class IdempotencyKeyError(MoneyMateException):
-    def __init__(self, message="Idempotency key already used."):
-        super().__init__("IDEMPOTENCY_KEY_ERROR", message)
+    def __init__(self, message="Idempotency key has already been used."):
+        super().__init__("IDEMPOTENCY_KEY_ALREADY_USED", message)
+
+class RateLimitError(MoneyMateException):
+    def __init__(self, message="Too many OTP requests. Please try again later."):
+        super().__init__("RATE_LIMIT_EXCEEDED", message)

@@ -1,22 +1,24 @@
 from datetime import datetime, timezone
-from app.core.firebase import db
+from app.core.firebase import get_db
 from app.core.models import TransactionCreate, TransactionUpdate
+from fastapi import Depends
 
 class TransactionRepository:
-    def __init__(self):
+    def __init__(self, db = Depends(get_db)):
+        self.db = db
         self._collection = None
         self._idempotency_collection = None
 
     @property
     def collection(self):
         if self._collection is None:
-            self._collection = db.collection('transactions')
+            self._collection = self.db.collection('transactions')
         return self._collection
 
     @property
     def idempotency_collection(self):
         if self._idempotency_collection is None:
-            self._idempotency_collection = db.collection('idempotency_keys')
+            self._idempotency_collection = self.db.collection('idempotency_keys')
         return self._idempotency_collection
 
     def check_idempotency_key(self, key: str):
@@ -52,5 +54,5 @@ class TransactionRepository:
     def delete_transaction(self, transaction_id: str):
         self.collection.document(transaction_id).delete()
 
-def get_transaction_repository():
-    return TransactionRepository()
+def get_transaction_repository(db = Depends(get_db)):
+    return TransactionRepository(db)
